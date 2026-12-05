@@ -1,5 +1,6 @@
 package com.academic.erp.placement.service;
 
+import com.academic.erp.placement.dto.EligibleOfferResponse;
 import com.academic.erp.placement.entity.*;
 import com.academic.erp.placement.repository.*;
 
@@ -34,60 +35,52 @@ public class StudentEligibilityService {
         this.studentCourseRepository = studentCourseRepository;
     }
 
-    // Return all placement offers for which the student is eligible.
-    public List<Placement> getEligibleOffers(Long studentId) {
+    // Find all placement offers for which a student is eligible.
+    public List<EligibleOfferResponse> getEligibleOffers(Long studentId) {
 
-        // Step 1: Find the student.
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() ->
                         new EntityNotFoundException("Student not found"));
 
-        // Step 2: Calculate the student's weighted grade.
+        // Calculate the student's credit-weighted grade.
         BigDecimal studentGrade =
                 studentCourseRepository.calculateWeightedGrade(
                         studentId, LocalDate.now());
 
-        // A student with no completed courses cannot meet the grade requirement.
         if (studentGrade == null) {
             return List.of();
         }
 
-        // Step 3: Get all currently open offers.
         List<Placement> openOffers =
                 placementRepository.findByStatus("OPEN");
 
-        // Step 4: Keep only offers that satisfy every eligibility condition.
+        // Apply eligibility rules and convert eligible offers into DTOs.
         return openOffers.stream()
-                .filter(offer -> isNotExpired(offer))
+                .filter(this::isNotExpired)
                 .filter(offer ->
                         studentGrade.compareTo(offer.getMinimumCgpa()) >= 0)
                 .filter(offer ->
                         matchesDomainAndSpecialisation(offer, student))
+                .map(this::toResponse)
                 .toList();
     }
 
-    // Check whether the application deadline has passed.
-    // A null deadline means there is no deadline restriction.
     private boolean isNotExpired(Placement offer) {
         return offer.getApplicationDeadline() == null
                 || !offer.getApplicationDeadline()
                 .isBefore(OffsetDateTime.now());
     }
 
-    // Check the offer's domain and specialisation filters.
     private boolean matchesDomainAndSpecialisation(
             Placement offer, Student student) {
 
         List<PlacementFilter> filters =
                 filterRepository.findByPlacementId(offer.getId());
 
-        // No filter rows means there are no restrictions.
         if (filters.isEmpty()) {
             return true;
         }
 
-        // Each filter row is an allowed combination.
-        // A match in any row makes the student eligible for this condition.
         return filters.stream().anyMatch(filter -> {
 
             boolean domainMatches =
@@ -98,12 +91,26 @@ public class StudentEligibilityService {
             boolean specialisationMatches =
                     filter.getSpecialisation() == null
                             || (student.getSpecialisation() != null
-                            && filter.getSpecialisation().getSpecialisationId()
+                            && filter.getSpecialisation()
+                            .getSpecialisationId()
                             .equals(student.getSpecialisation()
                                     .getSpecialisationId()));
 
-            // Domain AND specialisation within one row.
             return domainMatches && specialisationMatches;
         });
+    }
+
+    // Convert the database entity into the response DTO.
+    private EligibleOfferResponse toResponse(Placement offer) {
+
+        return new EligibleOfferResponse(
+                offer.getId(),
+                offer.getOrganisation().getName(),
+                offer.getProfile(),
+                offer.getDescription(),
+                offer.getIntake(),
+                offer.getMinimumCgpa(),
+                offer.getApplicationDeadline()
+        );
     }
 }
