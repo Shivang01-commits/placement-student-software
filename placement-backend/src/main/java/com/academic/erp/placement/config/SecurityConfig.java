@@ -32,6 +32,8 @@ public class SecurityConfig {
 
                         .requestMatchers("/api/applications/**").permitAll()
 
+                        .requestMatchers("/api/admin/**").permitAll()
+
                         // Protect everything else.
                         .anyRequest().authenticated()
                 )

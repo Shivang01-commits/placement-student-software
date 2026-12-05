@@ -1,0 +1,36 @@
+package com.academic.erp.placement.controller;
+
+import com.academic.erp.placement.dto.CreatePlacementRequest;
+import com.academic.erp.placement.dto.PlacementAdminResponse;
+import com.academic.erp.placement.service.PlacementAdminService;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/admin/placements")
+public class PlacementAdminController {
+
+    private final PlacementAdminService placementAdminService;
+
+    public PlacementAdminController(
+            PlacementAdminService placementAdminService) {
+        this.placementAdminService = placementAdminService;
+    }
+
+    // Create a placement offer with its eligibility filters.
+    @PostMapping
+    public ResponseEntity<PlacementAdminResponse> createPlacement(
+            @Valid @RequestBody CreatePlacementRequest request) {
+
+        PlacementAdminResponse response =
+                placementAdminService.createPlacement(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+}

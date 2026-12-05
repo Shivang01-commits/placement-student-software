@@ -1,0 +1,186 @@
+package com.academic.erp.placement.service;
+
+import com.academic.erp.placement.dto.CreatePlacementRequest;
+import com.academic.erp.placement.dto.PlacementAdminResponse;
+import com.academic.erp.placement.dto.PlacementFilterRequest;
+
+import com.academic.erp.placement.entity.Domain;
+import com.academic.erp.placement.entity.Organisation;
+import com.academic.erp.placement.entity.Placement;
+import com.academic.erp.placement.entity.PlacementFilter;
+import com.academic.erp.placement.entity.Specialisation;
+
+import com.academic.erp.placement.repository.DomainRepository;
+import com.academic.erp.placement.repository.OrganisationRepository;
+import com.academic.erp.placement.repository.PlacementFilterRepository;
+import com.academic.erp.placement.repository.PlacementRepository;
+import com.academic.erp.placement.repository.SpecialisationRepository;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+
+@Service
+public class PlacementAdminService {
+
+    private final PlacementRepository placementRepository;
+    private final OrganisationRepository organisationRepository;
+    private final DomainRepository domainRepository;
+    private final SpecialisationRepository specialisationRepository;
+    private final PlacementFilterRepository filterRepository;
+
+    public PlacementAdminService(
+            PlacementRepository placementRepository,
+            OrganisationRepository organisationRepository,
+            DomainRepository domainRepository,
+            SpecialisationRepository specialisationRepository,
+            PlacementFilterRepository filterRepository) {
+
+        this.placementRepository = placementRepository;
+        this.organisationRepository = organisationRepository;
+        this.domainRepository = domainRepository;
+        this.specialisationRepository = specialisationRepository;
+        this.filterRepository = filterRepository;
+    }
+
+    // Create a placement offer and all its eligibility filters.
+    @Transactional
+    public PlacementAdminResponse createPlacement(
+            CreatePlacementRequest request) {
+
+        // Step 1: Verify that the organisation exists.
+        Organisation organisation =
+                organisationRepository.findById(request.organisationId())
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Organisation not found"));
+
+        // Step 2: Validate the application deadline.
+        if (request.applicationDeadline() != null
+                && request.applicationDeadline()
+                .isBefore(OffsetDateTime.now())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Application deadline must be in the future");
+        }
+
+
+        // Reject an offer if the same organisation has already
+        // posted the same profile for the same application cycle.
+
+// Check whether an equivalent offer already exists.
+        boolean duplicate;
+
+        if (request.applicationDeadline() == null) {
+
+            // Both offers have no application deadline.
+            duplicate = placementRepository.existsDuplicateOfferWithoutDeadline(
+                    request.organisationId(),
+                    request.profile()
+            );
+
+        } else {
+
+            // Both offers have the same application deadline.
+            duplicate = placementRepository.existsDuplicateOfferWithDeadline(
+                    request.organisationId(),
+                    request.profile(),
+                    request.applicationDeadline()
+            );
+        }
+
+        if (duplicate) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This organisation has already created an offer "
+                            + "for this profile and application deadline"
+            );
+        }
+
+
+        // Step 3: Create the placement entity.
+        OffsetDateTime now = OffsetDateTime.now();
+
+        Placement placement = new Placement();
+        placement.setOrganisation(organisation);
+        placement.setProfile(request.profile());
+        placement.setDescription(request.description());
+        placement.setIntake(request.intake());
+        placement.setMinimumCgpa(request.minimumCgpa());
+        placement.setApplicationDeadline(request.applicationDeadline());
+
+        // New offers start as drafts until an admin opens them.
+        placement.setStatus("DRAFT");
+        placement.setCreatedAt(now);
+        placement.setUpdatedAt(now);
+
+        // Save first so that the placement gets its generated ID.
+        Placement savedPlacement = placementRepository.save(placement);
+
+        // Step 4: Create the eligibility filter rows.
+        List<PlacementFilterRequest> requestedFilters =
+                request.filters() == null
+                        ? List.of()
+                        : request.filters();
+
+        for (PlacementFilterRequest filterRequest : requestedFilters) {
+
+            // At least one criterion must be provided in each row.
+            if (filterRequest.domainId() == null
+                    && filterRequest.specialisationId() == null) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Each filter must specify a domain or specialisation");
+            }
+
+            Domain domain = null;
+            Specialisation specialisation = null;
+
+            // Find the domain if one was provided.
+            if (filterRequest.domainId() != null) {
+                domain = domainRepository.findById(
+                                filterRequest.domainId())
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Domain not found"));
+            }
+
+            // Find the specialisation if one was provided.
+            if (filterRequest.specialisationId() != null) {
+                specialisation = specialisationRepository.findById(
+                                filterRequest.specialisationId())
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Specialisation not found"));
+            }
+
+            // Associate the filter with the newly created placement.
+            PlacementFilter filter = new PlacementFilter();
+            filter.setPlacement(savedPlacement);
+            filter.setDomain(domain);
+            filter.setSpecialisation(specialisation);
+
+            filterRepository.save(filter);
+        }
+
+        // Step 5: Return the created placement as a DTO.
+        return new PlacementAdminResponse(
+                savedPlacement.getId(),
+                organisation.getId(),
+                organisation.getName(),
+                savedPlacement.getProfile(),
+                savedPlacement.getDescription(),
+                savedPlacement.getIntake(),
+                savedPlacement.getMinimumCgpa(),
+                savedPlacement.getStatus(),
+                savedPlacement.getApplicationDeadline(),
+                savedPlacement.getCreatedAt()
+        );
+    }
+}
