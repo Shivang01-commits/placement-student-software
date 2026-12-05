@@ -1,23 +1,31 @@
 package com.academic.erp.placement.controller;
 
 import com.academic.erp.placement.dto.PlacementApplicationResponse;
+import com.academic.erp.placement.dto.StudentApplicationHistoryResponse;
 import com.academic.erp.placement.service.PlacementApplicationService;
 
+import com.academic.erp.placement.service.StudentApplicationHistoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/applications")
 public class PlacementApplicationController {
 
     private final PlacementApplicationService applicationService;
+    private final StudentApplicationHistoryService historyService;
+
 
     public PlacementApplicationController(
-            PlacementApplicationService applicationService) {
+            PlacementApplicationService applicationService,
+            StudentApplicationHistoryService historyService) {
         this.applicationService = applicationService;
+        this.historyService = historyService;
     }
 
     // Submit a placement application along with the student's CV.
@@ -40,4 +48,16 @@ public class PlacementApplicationController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+
+    // Retrieve the complete application history of a student.
+    @GetMapping("/student/{studentId}")
+    public ResponseEntity<List<StudentApplicationHistoryResponse>>
+    getApplicationHistory(@PathVariable Long studentId) {
+
+        List<StudentApplicationHistoryResponse> history =
+                historyService.getApplicationHistory(studentId);
+
+        return ResponseEntity.ok(history);
+    }
+
 }
