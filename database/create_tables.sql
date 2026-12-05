@@ -177,8 +177,8 @@ CREATE TABLE placement (
     intake INTEGER NOT NULL CHECK (intake > 0),
 
     -- Minimum weighted grade-point average required.
-    minimum_grade NUMERIC(4,2) NOT NULL CHECK (
-        minimum_grade >= 0 AND minimum_grade <= 10
+    minimum_cgpa NUMERIC(4,2) NOT NULL CHECK (
+        minimum_cgpa >= 0 AND minimum_cgpa <= 10
     ),
 
     -- Additional lifecycle fields for managing offers.
@@ -258,9 +258,9 @@ CREATE TABLE placement_student (
     applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     -- Snapshot of the student's calculated grade at application time.
-    grade_at_application NUMERIC(4,2) NOT NULL CHECK (
-        grade_at_application >= 0
-        AND grade_at_application <= 10
+    cgpa_at_application NUMERIC(4,2) NOT NULL CHECK (
+        cgpa_at_application >= 0
+        AND cgpa_at_application <= 10
     ),
 
     CONSTRAINT fk_application_placement
