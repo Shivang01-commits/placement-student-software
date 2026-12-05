@@ -20,6 +20,7 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                         // Allow Swagger documentation without login.
+                        .requestMatchers("/error").permitAll()
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
@@ -28,6 +29,8 @@ public class SecurityConfig {
 
                         // Temporary access for testing our student API.
                         .requestMatchers("/api/students/**").permitAll()
+
+                        .requestMatchers("/api/applications/**").permitAll()
 
                         // Protect everything else.
                         .anyRequest().authenticated()
