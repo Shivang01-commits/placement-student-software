@@ -168,18 +168,7 @@ public class PlacementAdminService {
         }
 
         // Step 5: Return the created placement as a DTO.
-        return new PlacementAdminResponse(
-                savedPlacement.getId(),
-                organisation.getId(),
-                organisation.getName(),
-                savedPlacement.getProfile(),
-                savedPlacement.getDescription(),
-                savedPlacement.getIntake(),
-                savedPlacement.getMinimumCgpa(),
-                savedPlacement.getStatus(),
-                savedPlacement.getApplicationDeadline(),
-                savedPlacement.getCreatedAt()
-        );
+        return toPlacementAdminResponse(savedPlacement);
     }
 
 
@@ -367,17 +356,57 @@ public class PlacementAdminService {
         }
 
         // Step 8: Return the updated placement.
+        return toPlacementAdminResponse(savedPlacement);
+    }
+
+    @Transactional
+    public PlacementAdminResponse updatePlacementStatus(
+            Long placementId,
+            String requestedStatus
+    ) {
+        // Find the placement or return 404 if it does not exist.
+        Placement placement = placementRepository.findById(placementId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Placement not found with ID: " + placementId
+                ));
+
+        String newStatus = requestedStatus.trim().toUpperCase();
+
+        // An offer cannot be opened after its application deadline.
+        if ("OPEN".equals(newStatus)
+                && placement.getApplicationDeadline() != null
+                && !placement.getApplicationDeadline().isAfter(OffsetDateTime.now())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cannot open a placement after its application deadline"
+            );
+        }
+
+        placement.setStatus(newStatus);
+        placement.setUpdatedAt(OffsetDateTime.now());
+
+        Placement updatedPlacement = placementRepository.save(placement);
+
+        return toPlacementAdminResponse(updatedPlacement);
+    }
+
+
+    // Convert a placement entity into the response DTO used by admin APIs.
+    private PlacementAdminResponse toPlacementAdminResponse(Placement placement) {
+
         return new PlacementAdminResponse(
-                savedPlacement.getId(),
-                organisation.getId(),
-                organisation.getName(),
-                savedPlacement.getProfile(),
-                savedPlacement.getDescription(),
-                savedPlacement.getIntake(),
-                savedPlacement.getMinimumCgpa(),
-                savedPlacement.getStatus(),
-                savedPlacement.getApplicationDeadline(),
-                savedPlacement.getCreatedAt()
+                placement.getId(),
+                placement.getOrganisation().getId(),
+                placement.getOrganisation().getName(),
+                placement.getProfile(),
+                placement.getDescription(),
+                placement.getIntake(),
+                placement.getMinimumCgpa(),
+                placement.getStatus(),
+                placement.getApplicationDeadline(),
+                placement.getCreatedAt()
         );
     }
 

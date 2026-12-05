@@ -3,6 +3,7 @@ package com.academic.erp.placement.controller;
 import com.academic.erp.placement.dto.CreatePlacementRequest;
 import com.academic.erp.placement.dto.PlacementAdminResponse;
 import com.academic.erp.placement.dto.PlacementListResponse;
+import com.academic.erp.placement.dto.UpdatePlacementStatusRequest;
 import com.academic.erp.placement.service.PlacementAdminService;
 
 import jakarta.validation.Valid;
@@ -59,6 +60,19 @@ public class PlacementAdminController {
 
         return ResponseEntity.ok(response);
     }
+    
+    @PatchMapping("/{placementId}/status")
+    public ResponseEntity<PlacementAdminResponse> updatePlacementStatus(
+            @PathVariable Long placementId,
+            @Valid @RequestBody UpdatePlacementStatusRequest request
+    ) {
+        PlacementAdminResponse response =
+                placementAdminService.updatePlacementStatus(
+                        placementId,
+                        request.status()
+                );
 
+        return ResponseEntity.ok(response);
+    }
 
 }
