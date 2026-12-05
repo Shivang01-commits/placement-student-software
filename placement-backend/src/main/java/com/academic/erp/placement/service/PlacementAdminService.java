@@ -250,4 +250,136 @@ public class PlacementAdminService {
         );
     }
 
+
+    // Update an existing placement and replace its eligibility filters.
+    @Transactional
+    public PlacementAdminResponse updatePlacement(
+            Long placementId,
+            CreatePlacementRequest request) {
+
+        // Step 1: Find the existing placement.
+        Placement placement = placementRepository.findById(placementId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Placement not found"));
+
+        // Step 2: Verify that the organisation exists.
+        Organisation organisation =
+                organisationRepository.findById(request.organisationId())
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Organisation not found"));
+
+        // Step 3: Validate the application deadline.
+        if (request.applicationDeadline() != null
+                && request.applicationDeadline()
+                .isBefore(OffsetDateTime.now())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Application deadline must be in the future");
+        }
+
+        // Step 4: Check for duplicate offers, excluding this placement.
+        boolean duplicate;
+
+        if (request.applicationDeadline() == null) {
+            duplicate =
+                    placementRepository
+                            .existsDuplicateOfferWithoutDeadlineExcludingId(
+                                    placementId,
+                                    request.organisationId(),
+                                    request.profile()
+                            );
+        } else {
+            duplicate =
+                    placementRepository
+                            .existsDuplicateOfferWithDeadlineExcludingId(
+                                    placementId,
+                                    request.organisationId(),
+                                    request.profile(),
+                                    request.applicationDeadline()
+                            );
+        }
+
+        if (duplicate) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Another offer already exists for this organisation, "
+                            + "profile and application deadline");
+        }
+
+        // Step 5: Update the placement's details.
+        placement.setOrganisation(organisation);
+        placement.setProfile(request.profile());
+        placement.setDescription(request.description());
+        placement.setIntake(request.intake());
+        placement.setMinimumCgpa(request.minimumCgpa());
+        placement.setApplicationDeadline(request.applicationDeadline());
+        placement.setUpdatedAt(OffsetDateTime.now());
+
+        Placement savedPlacement = placementRepository.save(placement);
+
+        // Step 6: Remove the old eligibility filters.
+        filterRepository.deleteByPlacementId(placementId);
+
+        // Step 7: Insert the replacement filters.
+        List<PlacementFilterRequest> requestedFilters =
+                request.filters() == null
+                        ? List.of()
+                        : request.filters();
+
+        for (PlacementFilterRequest filterRequest : requestedFilters) {
+
+            if (filterRequest.domainId() == null
+                    && filterRequest.specialisationId() == null) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Each filter must specify a domain or specialisation");
+            }
+
+            Domain domain = null;
+            Specialisation specialisation = null;
+
+            if (filterRequest.domainId() != null) {
+                domain = domainRepository.findById(
+                                filterRequest.domainId())
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Domain not found"));
+            }
+
+            if (filterRequest.specialisationId() != null) {
+                specialisation = specialisationRepository.findById(
+                                filterRequest.specialisationId())
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Specialisation not found"));
+            }
+
+            PlacementFilter filter = new PlacementFilter();
+            filter.setPlacement(savedPlacement);
+            filter.setDomain(domain);
+            filter.setSpecialisation(specialisation);
+
+            filterRepository.save(filter);
+        }
+
+        // Step 8: Return the updated placement.
+        return new PlacementAdminResponse(
+                savedPlacement.getId(),
+                organisation.getId(),
+                organisation.getName(),
+                savedPlacement.getProfile(),
+                savedPlacement.getDescription(),
+                savedPlacement.getIntake(),
+                savedPlacement.getMinimumCgpa(),
+                savedPlacement.getStatus(),
+                savedPlacement.getApplicationDeadline(),
+                savedPlacement.getCreatedAt()
+        );
+    }
+
+
 }

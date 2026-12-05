@@ -113,4 +113,19 @@ public class GlobalExceptionHandler {
                 request
         );
     }
+
+    // Handles database constraint violations, including unique constraints.
+    @ExceptionHandler(
+            org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDatabaseConflict(
+            org.springframework.dao.DataIntegrityViolationException exception,
+            HttpServletRequest request) {
+
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                "The operation conflicts with existing database records",
+                request
+        );
+    }
+
 }

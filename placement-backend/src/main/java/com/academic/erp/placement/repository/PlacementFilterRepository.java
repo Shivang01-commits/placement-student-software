@@ -10,4 +10,7 @@ public interface PlacementFilterRepository
 
     List<PlacementFilter> findByPlacementId(Long placementId);
 
+    void deleteByPlacementId(Long placementId);
+
+
 }

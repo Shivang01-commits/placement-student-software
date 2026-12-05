@@ -42,4 +42,33 @@ public interface PlacementRepository
             @Param("profile") String profile
     );
 
+    @Query("""
+        SELECT COUNT(p) > 0
+        FROM Placement p
+        WHERE p.id <> :placementId
+          AND p.organisation.id = :organisationId
+          AND LOWER(TRIM(p.profile)) = LOWER(TRIM(:profile))
+          AND p.applicationDeadline = :deadline
+        """)
+    boolean existsDuplicateOfferWithDeadlineExcludingId(
+            @Param("placementId") Long placementId,
+            @Param("organisationId") Long organisationId,
+            @Param("profile") String profile,
+            @Param("deadline") OffsetDateTime deadline
+    );
+
+    @Query("""
+        SELECT COUNT(p) > 0
+        FROM Placement p
+        WHERE p.id <> :placementId
+          AND p.organisation.id = :organisationId
+          AND LOWER(TRIM(p.profile)) = LOWER(TRIM(:profile))
+          AND p.applicationDeadline IS NULL
+        """)
+    boolean existsDuplicateOfferWithoutDeadlineExcludingId(
+            @Param("placementId") Long placementId,
+            @Param("organisationId") Long organisationId,
+            @Param("profile") String profile
+    );
+
 }

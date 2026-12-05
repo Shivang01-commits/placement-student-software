@@ -47,4 +47,18 @@ public class PlacementAdminController {
         return ResponseEntity.ok(placements);
     }
 
+    // Update an existing placement offer and its eligibility filters.
+    @PutMapping("/{placementId}")
+    public ResponseEntity<PlacementAdminResponse> updatePlacement(
+            @PathVariable Long placementId,
+            @Valid @RequestBody CreatePlacementRequest request) {
+
+        PlacementAdminResponse response =
+                placementAdminService.updatePlacement(
+                        placementId, request);
+
+        return ResponseEntity.ok(response);
+    }
+
+
 }
