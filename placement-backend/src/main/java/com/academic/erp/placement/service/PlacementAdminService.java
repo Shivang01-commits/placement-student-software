@@ -2,17 +2,9 @@ package com.academic.erp.placement.service;
 
 import com.academic.erp.placement.dto.*;
 
-import com.academic.erp.placement.entity.Domain;
-import com.academic.erp.placement.entity.Organisation;
-import com.academic.erp.placement.entity.Placement;
-import com.academic.erp.placement.entity.PlacementFilter;
-import com.academic.erp.placement.entity.Specialisation;
+import com.academic.erp.placement.entity.*;
 
-import com.academic.erp.placement.repository.DomainRepository;
-import com.academic.erp.placement.repository.OrganisationRepository;
-import com.academic.erp.placement.repository.PlacementFilterRepository;
-import com.academic.erp.placement.repository.PlacementRepository;
-import com.academic.erp.placement.repository.SpecialisationRepository;
+import com.academic.erp.placement.repository.*;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -30,19 +22,22 @@ public class PlacementAdminService {
     private final DomainRepository domainRepository;
     private final SpecialisationRepository specialisationRepository;
     private final PlacementFilterRepository filterRepository;
+    private final PlacementStudentRepository placementStudentRepository;
 
     public PlacementAdminService(
             PlacementRepository placementRepository,
             OrganisationRepository organisationRepository,
             DomainRepository domainRepository,
             SpecialisationRepository specialisationRepository,
-            PlacementFilterRepository filterRepository) {
+            PlacementFilterRepository filterRepository,
+            PlacementStudentRepository placementStudentRepository) {
 
         this.placementRepository = placementRepository;
         this.organisationRepository = organisationRepository;
         this.domainRepository = domainRepository;
         this.specialisationRepository = specialisationRepository;
         this.filterRepository = filterRepository;
+        this.placementStudentRepository = placementStudentRepository;
     }
 
     // Create a placement offer and all its eligibility filters.
@@ -409,6 +404,64 @@ public class PlacementAdminService {
                 placement.getCreatedAt()
         );
     }
+
+
+    @Transactional(readOnly = true)
+    public List<PlacementApplicantResponse> getApplicants(Long placementId) {
+
+        // First verify that the placement offer exists.
+        placementRepository.findById(placementId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Placement not found with ID: " + placementId
+                ));
+
+        // Fetch all applications for this placement.
+        List<PlacementStudent> applications =
+                placementStudentRepository.findApplicantsByPlacementId(placementId);
+
+        // Convert each application into an applicant response.
+        return applications.stream()
+                .map(application -> {
+
+                    var student = application.getStudent();
+
+                    // Convert the nullable acceptance value into a readable status.
+                    String status;
+
+                    if (application.getAcceptance() == null) {
+                        status = "PENDING";
+                    } else if (application.getAcceptance()) {
+                        status = "ACCEPTED";
+                    } else {
+                        status = "REJECTED";
+                    }
+
+                    return new PlacementApplicantResponse(
+                            application.getId(),
+                            student.getStudentId(),
+                            student.getRollNumber(),
+                            student.getFirstName(),
+                            student.getLastName(),
+                            student.getEmail(),
+
+                            student.getDomain() != null
+                                    ? student.getDomain().getProgram()
+                                    : null,
+
+                            student.getSpecialisation() != null
+                                    ? student.getSpecialisation().getName()
+                                    : null,
+
+                            application.getCgpaAtApplication(),
+                            application.getAppliedAt(),
+                            status,
+                            application.getAbout()
+                    );
+                })
+                .toList();
+    }
+
 
 
 }

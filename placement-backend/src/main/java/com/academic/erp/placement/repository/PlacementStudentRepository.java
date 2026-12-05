@@ -34,4 +34,17 @@ public interface PlacementStudentRepository
     List<PlacementStudent> findApplicationHistory(
             @Param("studentId") Long studentId);
 
+    @Query("""
+    SELECT ps
+    FROM PlacementStudent ps
+    JOIN FETCH ps.student s
+    LEFT JOIN FETCH s.domain
+    LEFT JOIN FETCH s.specialisation
+    WHERE ps.placement.id = :placementId
+    ORDER BY ps.appliedAt DESC
+    """)
+    List<PlacementStudent> findApplicantsByPlacementId(
+            @Param("placementId") Long placementId
+    );
+
 }

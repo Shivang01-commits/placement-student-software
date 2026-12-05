@@ -1,9 +1,6 @@
 package com.academic.erp.placement.controller;
 
-import com.academic.erp.placement.dto.CreatePlacementRequest;
-import com.academic.erp.placement.dto.PlacementAdminResponse;
-import com.academic.erp.placement.dto.PlacementListResponse;
-import com.academic.erp.placement.dto.UpdatePlacementStatusRequest;
+import com.academic.erp.placement.dto.*;
 import com.academic.erp.placement.service.PlacementAdminService;
 
 import jakarta.validation.Valid;
@@ -60,7 +57,7 @@ public class PlacementAdminController {
 
         return ResponseEntity.ok(response);
     }
-    
+
     @PatchMapping("/{placementId}/status")
     public ResponseEntity<PlacementAdminResponse> updatePlacementStatus(
             @PathVariable Long placementId,
@@ -73,6 +70,17 @@ public class PlacementAdminController {
                 );
 
         return ResponseEntity.ok(response);
+    }
+
+    // Retrieve all students who applied for a particular placement.
+    @GetMapping("/{placementId}/applicants")
+    public ResponseEntity<List<PlacementApplicantResponse>> getApplicants(
+            @PathVariable Long placementId
+    ) {
+        List<PlacementApplicantResponse> applicants =
+                placementAdminService.getApplicants(placementId);
+
+        return ResponseEntity.ok(applicants);
     }
 
 }
