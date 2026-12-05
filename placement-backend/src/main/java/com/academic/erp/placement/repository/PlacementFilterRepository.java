@@ -9,4 +9,5 @@ public interface PlacementFilterRepository
         extends JpaRepository<PlacementFilter, Long> {
 
     List<PlacementFilter> findByPlacementId(Long placementId);
+
 }

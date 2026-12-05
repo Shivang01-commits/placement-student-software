@@ -1,8 +1,6 @@
 package com.academic.erp.placement.service;
 
-import com.academic.erp.placement.dto.CreatePlacementRequest;
-import com.academic.erp.placement.dto.PlacementAdminResponse;
-import com.academic.erp.placement.dto.PlacementFilterRequest;
+import com.academic.erp.placement.dto.*;
 
 import com.academic.erp.placement.entity.Domain;
 import com.academic.erp.placement.entity.Organisation;
@@ -183,4 +181,73 @@ public class PlacementAdminService {
                 savedPlacement.getCreatedAt()
         );
     }
+
+
+    // Retrieve all placement offers for admin management.
+    @Transactional(readOnly = true)
+    public List<PlacementListResponse> getAllPlacements() {
+
+        // Fetch all offers, including DRAFT and CLOSED offers.
+        List<Placement> placements = placementRepository.findAll();
+
+        // Convert every placement entity into its response DTO.
+        return placements.stream()
+                .map(this::toPlacementListResponse)
+                .toList();
+    }
+
+    // Convert a placement and its eligibility filters into a DTO.
+    private PlacementListResponse toPlacementListResponse(
+            Placement placement) {
+
+        // Retrieve all eligibility filter rows for this placement.
+        List<PlacementFilter> filters =
+                filterRepository.findByPlacementId(placement.getId());
+
+        // Convert each filter entity into a response DTO.
+        List<PlacementFilterResponse> filterResponses =
+                filters.stream()
+                        .map(this::toFilterResponse)
+                        .toList();
+
+        return new PlacementListResponse(
+                placement.getId(),
+                placement.getOrganisation().getId(),
+                placement.getOrganisation().getName(),
+                placement.getProfile(),
+                placement.getDescription(),
+                placement.getIntake(),
+                placement.getMinimumCgpa(),
+                placement.getStatus(),
+                placement.getApplicationDeadline(),
+                placement.getCreatedAt(),
+                filterResponses
+        );
+    }
+
+    // Convert one eligibility filter into a response DTO.
+    private PlacementFilterResponse toFilterResponse(
+            PlacementFilter filter) {
+
+        return new PlacementFilterResponse(
+                filter.getId(),
+
+                filter.getDomain() != null
+                        ? filter.getDomain().getDomainId()
+                        : null,
+
+                filter.getDomain() != null
+                        ? filter.getDomain().getProgram()
+                        : null,
+
+                filter.getSpecialisation() != null
+                        ? filter.getSpecialisation().getSpecialisationId()
+                        : null,
+
+                filter.getSpecialisation() != null
+                        ? filter.getSpecialisation().getName()
+                        : null
+        );
+    }
+
 }

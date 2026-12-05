@@ -2,6 +2,7 @@ package com.academic.erp.placement.controller;
 
 import com.academic.erp.placement.dto.CreatePlacementRequest;
 import com.academic.erp.placement.dto.PlacementAdminResponse;
+import com.academic.erp.placement.dto.PlacementListResponse;
 import com.academic.erp.placement.service.PlacementAdminService;
 
 import jakarta.validation.Valid;
@@ -9,6 +10,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/placements")
@@ -33,4 +36,15 @@ public class PlacementAdminController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+
+    // View all placement offers with their eligibility filters.
+    @GetMapping
+    public ResponseEntity<List<PlacementListResponse>> getAllPlacements() {
+
+        List<PlacementListResponse> placements =
+                placementAdminService.getAllPlacements();
+
+        return ResponseEntity.ok(placements);
+    }
+
 }
