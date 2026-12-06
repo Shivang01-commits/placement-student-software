@@ -12,6 +12,8 @@ import Apply from "./pages/student/Apply";
 import AdminLayout from "./components/AdminLayout";
 
 import StudentLayout from "./components/StudentLayout";
+import Placements from "./pages/admin/Placements";
+import CreatePlacement from "./pages/admin/CreatePlacement";
 
 function App() {
   const { user, role, loading } = useAuth();
@@ -57,6 +59,8 @@ function App() {
           }
         >
           <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="placements" element={<Placements />} />
+          <Route path="placements/create" element={<CreatePlacement />} />
         </Route>
 
         <Route

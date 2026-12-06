@@ -19,3 +19,7 @@ export function getAdminLookups() {
 export function getPlacementApplicants(placementId) {
   return http.get(`/api/admin/placements/${placementId}/applicants`);
 }
+
+export function createPlacement(placementData) {
+  return http.post("/api/admin/placements", placementData);
+}

@@ -1,0 +1,126 @@
+.placements-page {
+  width: 100%;
+  color: #172033;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.placements-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.placements-header h1 {
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.placements-header p:last-child {
+  color: #64748b;
+}
+
+.create-placement-button {
+  background: #3978df;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create-placement-button:hover {
+  background: #2863c4;
+}
+
+.placements-table-card {
+  background: white;
+  border: 1px solid #e5eaf0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.placements-table-heading {
+  padding: 22px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.placements-table-heading h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.placements-table-heading span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.placements-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.placements-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.placements-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 700;
+  padding: 15px 24px;
+  white-space: nowrap;
+}
+
+.placements-table td {
+  padding: 18px 24px;
+  border-top: 1px solid #edf0f4;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.placements-table td:first-child {
+  min-width: 220px;
+}
+
+.placements-table td:first-child strong,
+.placements-table td:first-child span {
+  display: block;
+}
+
+.placements-table td:first-child strong {
+  margin-bottom: 6px;
+  color: #172033;
+}
+
+.placements-table td:first-child span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.placements-message {
+  padding: 25px;
+  color: #64748b;
+}
+
+.placements-error {
+  padding: 20px;
+  color: #dc2626;
+}
+
+@media (max-width: 650px) {
+  .placements-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
