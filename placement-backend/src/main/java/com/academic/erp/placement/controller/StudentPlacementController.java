@@ -1,6 +1,7 @@
 package com.academic.erp.placement.controller;
 
 import com.academic.erp.placement.dto.EligibleOfferResponse;
+import com.academic.erp.placement.service.StudentAccessService;
 import com.academic.erp.placement.service.StudentEligibilityService;
 
 import org.springframework.web.bind.annotation.*;
@@ -12,16 +13,22 @@ import java.util.List;
 public class StudentPlacementController {
 
     private final StudentEligibilityService eligibilityService;
+    private final StudentAccessService studentAccessService;
 
     public StudentPlacementController(
-            StudentEligibilityService eligibilityService) {
+            StudentEligibilityService eligibilityService,
+    StudentAccessService studentAccessService) {
         this.eligibilityService = eligibilityService;
+        this.studentAccessService = studentAccessService;
     }
 
     // GET /api/students/{studentId}/eligible-offers
     @GetMapping("/{studentId}/eligible-offers")
     public List<EligibleOfferResponse> getEligibleOffers(
             @PathVariable Long studentId) {
+
+        // Ensure the requested student is the currently logged-in student.
+        studentAccessService.verifyStudentAccess(studentId);
 
         return eligibilityService.getEligibleOffers(studentId);
     }

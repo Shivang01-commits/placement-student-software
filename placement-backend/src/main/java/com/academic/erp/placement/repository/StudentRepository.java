@@ -13,4 +13,6 @@ public interface StudentRepository
     Optional<Student> findByRollNumber(String rollNumber);
 
     boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByEmail(String normalizedEmail);
 }

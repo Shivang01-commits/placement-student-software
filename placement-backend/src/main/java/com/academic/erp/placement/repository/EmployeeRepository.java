@@ -11,4 +11,6 @@ public interface EmployeeRepository
     Optional<Employee> findByEmailIgnoreCase(String email);
 
     boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByEmail(String email);
 }

@@ -4,6 +4,7 @@ import com.academic.erp.placement.dto.PlacementApplicationResponse;
 import com.academic.erp.placement.dto.StudentApplicationHistoryResponse;
 import com.academic.erp.placement.service.PlacementApplicationService;
 
+import com.academic.erp.placement.service.StudentAccessService;
 import com.academic.erp.placement.service.StudentApplicationHistoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,13 +20,15 @@ public class PlacementApplicationController {
 
     private final PlacementApplicationService applicationService;
     private final StudentApplicationHistoryService historyService;
-
+    private final StudentAccessService studentAccessService;
 
     public PlacementApplicationController(
             PlacementApplicationService applicationService,
-            StudentApplicationHistoryService historyService) {
+            StudentApplicationHistoryService historyService,
+            StudentAccessService studentAccessService) {
         this.applicationService = applicationService;
         this.historyService = historyService;
+        this.studentAccessService = studentAccessService;
     }
 
     // Submit a placement application along with the student's CV.
@@ -38,6 +41,9 @@ public class PlacementApplicationController {
             @PathVariable Long placementId,
             @RequestParam("cv") MultipartFile cv,
             @RequestParam(required = false) String about) {
+
+        // Ensure the requested student is the currently logged-in student.
+        studentAccessService.verifyStudentAccess(studentId);
 
         PlacementApplicationResponse response =
                 applicationService.apply(
@@ -53,6 +59,9 @@ public class PlacementApplicationController {
     @GetMapping("/student/{studentId}")
     public ResponseEntity<List<StudentApplicationHistoryResponse>>
     getApplicationHistory(@PathVariable Long studentId) {
+
+        // Ensure the requested student is the currently logged-in student.
+        studentAccessService.verifyStudentAccess(studentId);
 
         List<StudentApplicationHistoryResponse> history =
                 historyService.getApplicationHistory(studentId);
