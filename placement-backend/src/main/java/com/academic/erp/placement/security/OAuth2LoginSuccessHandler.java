@@ -16,6 +16,9 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.beans.factory.annotation.Value;
+import jakarta.servlet.http.Cookie;
+import org.springframework.http.HttpHeaders;
 
 import java.io.IOException;
 import java.util.Locale;
@@ -27,6 +30,9 @@ public class OAuth2LoginSuccessHandler
     private final AuthTokenService authTokenService;
     private final UserRoleService userRoleService;
     private final ObjectMapper objectMapper;
+
+    @Value("${app.frontend.url}")
+    private String frontendUrl;
 
     public OAuth2LoginSuccessHandler(
             AuthTokenService authTokenService,
@@ -86,12 +92,32 @@ public class OAuth2LoginSuccessHandler
             AuthTokenResponse tokens =
                     authTokenService.createTokenPair(email, role);
 
-            // Return both tokens to the client as JSON.
-            response.setStatus(HttpStatus.OK.value());
-            response.setContentType("application/json");
-            response.setCharacterEncoding("UTF-8");
+           // Store the access token in an HttpOnly cookie.
+            Cookie accessCookie = new Cookie(
+                    "accessToken",
+                    tokens.accessToken()
+            );
+            accessCookie.setHttpOnly(true);
+            accessCookie.setSecure(false); // Local development uses HTTP.
+            accessCookie.setPath("/");
+            accessCookie.setAttribute("SameSite", "Lax");
+            accessCookie.setMaxAge(15 * 60);
+            response.addCookie(accessCookie);
 
-            objectMapper.writeValue(response.getOutputStream(), tokens);
+           // Store the refresh token in an HttpOnly cookie.
+            Cookie refreshCookie = new Cookie(
+                    "refreshToken",
+                    tokens.refreshToken()
+            );
+            refreshCookie.setHttpOnly(true);
+            refreshCookie.setSecure(false); // Enable HTTPS in production.
+            refreshCookie.setPath("/");
+            refreshCookie.setAttribute("SameSite", "Lax");
+            refreshCookie.setMaxAge(7 * 24 * 60 * 60);
+            response.addCookie(refreshCookie);
+
+             // Redirect the browser to the React frontend.
+            response.sendRedirect(frontendUrl + "/dashboard");
 
         } catch (ResponseStatusException exception) {
 

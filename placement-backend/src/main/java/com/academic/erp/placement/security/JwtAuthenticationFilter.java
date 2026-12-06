@@ -13,6 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import jakarta.servlet.http.Cookie;
 
 import java.io.IOException;
 import java.util.List;
@@ -34,18 +35,35 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
+        String token = null;
+
+       // First check the Authorization header (used by Swagger).
         String authorizationHeader =
                 request.getHeader("Authorization");
 
-        // Continue normally if no Bearer token was supplied.
-        if (authorizationHeader == null
-                || !authorizationHeader.startsWith("Bearer ")) {
+        if (authorizationHeader != null
+                && authorizationHeader.startsWith("Bearer ")) {
 
+            token = authorizationHeader.substring(7);
+        }
+
+        // If no Bearer token exists, check the accessToken cookie (used by React).
+        if (token == null && request.getCookies() != null) {
+
+            for (Cookie cookie : request.getCookies()) {
+
+                if ("accessToken".equals(cookie.getName())) {
+                    token = cookie.getValue();
+                    break;
+                }
+            }
+        }
+
+        // Continue normally if neither authentication method supplied a token.
+        if (token == null || token.isBlank()) {
             filterChain.doFilter(request, response);
             return;
         }
-
-        String token = authorizationHeader.substring(7);
 
         try {
             String email = jwtService.extractUsername(token);

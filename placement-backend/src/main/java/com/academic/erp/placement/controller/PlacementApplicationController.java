@@ -1,5 +1,6 @@
 package com.academic.erp.placement.controller;
 
+import com.academic.erp.placement.dto.CurrentStudentResponse;
 import com.academic.erp.placement.dto.PlacementApplicationResponse;
 import com.academic.erp.placement.dto.StudentApplicationHistoryResponse;
 import com.academic.erp.placement.service.PlacementApplicationService;
@@ -12,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.academic.erp.placement.service.StudentProfileService;
 import java.util.List;
 
 @RestController
@@ -25,10 +27,12 @@ public class PlacementApplicationController {
     public PlacementApplicationController(
             PlacementApplicationService applicationService,
             StudentApplicationHistoryService historyService,
-            StudentAccessService studentAccessService) {
+            StudentAccessService studentAccessService
+            ) {
         this.applicationService = applicationService;
         this.historyService = historyService;
         this.studentAccessService = studentAccessService;
+
     }
 
     // Submit a placement application along with the student's CV.
@@ -68,5 +72,4 @@ public class PlacementApplicationController {
 
         return ResponseEntity.ok(history);
     }
-
 }
