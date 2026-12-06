@@ -1,0 +1,235 @@
+* {
+  box-sizing: border-box;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+  background:
+    radial-gradient(circle at 15% 15%, #243c68 0%, transparent 35%),
+    radial-gradient(circle at 85% 85%, #172b50 0%, transparent 35%), #0b1220;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.login-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 1050px;
+  min-height: 570px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+}
+
+/* Branding section */
+
+.login-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 55px 50px;
+  overflow: hidden;
+  color: white;
+  background: linear-gradient(145deg, #173b70, #102849);
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+  font-size: 25px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.login-brand h1 {
+  margin-top: 35px;
+  margin-bottom: 12px;
+  font-size: 34px;
+  letter-spacing: -1px;
+}
+
+.brand-tagline {
+  max-width: 310px;
+  color: #c6d6ec;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.brand-decoration {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 210px;
+}
+
+.academic-icon {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 125px;
+  height: 125px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 58px;
+  backdrop-filter: blur(8px);
+}
+
+.decoration-circle {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+}
+
+.circle-one {
+  width: 190px;
+  height: 190px;
+}
+
+.circle-two {
+  width: 260px;
+  height: 260px;
+}
+
+.circle-three {
+  width: 330px;
+  height: 330px;
+}
+
+.brand-footer {
+  color: #a9bfdc;
+  font-size: 12px;
+}
+
+/* Login section */
+
+.login-form-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 55px;
+  color: #172033;
+  background: #ffffff;
+}
+
+.login-content {
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+}
+
+.welcome-label {
+  color: #3475d1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.login-content h2 {
+  margin-top: 16px;
+  margin-bottom: 12px;
+  font-size: 34px;
+  letter-spacing: -1px;
+}
+
+.login-description {
+  margin-bottom: 38px;
+  color: #778196;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.google-login-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #dce1e9;
+  border-radius: 9px;
+  background: white;
+  color: #273449;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.google-login-button:hover {
+  border-color: #3475d1;
+  background: #f7faff;
+  box-shadow: 0 5px 18px rgba(52, 117, 209, 0.1);
+  transform: translateY(-2px);
+}
+
+.google-symbol {
+  font-size: 21px;
+  font-weight: 700;
+  color: #4285f4;
+}
+
+.login-note {
+  margin-top: 22px;
+  color: #929bad;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.login-copyright {
+  margin-top: 45px;
+  color: #a0a8b6;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 750px) {
+  .login-page {
+    padding: 15px;
+  }
+
+  .login-container {
+    grid-template-columns: 1fr;
+    max-width: 450px;
+  }
+
+  .login-brand {
+    min-height: 220px;
+    padding: 30px;
+  }
+
+  .login-brand h1 {
+    margin-top: 20px;
+    font-size: 27px;
+  }
+
+  .brand-decoration,
+  .brand-footer {
+    display: none;
+  }
+
+  .login-form-section {
+    min-height: 370px;
+    padding: 35px 25px;
+  }
+
+  .login-content h2 {
+    font-size: 29px;
+  }
+}
