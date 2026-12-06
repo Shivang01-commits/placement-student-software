@@ -1,11 +1,22 @@
 import { useEffect, useState } from "react";
-import { getAllPlacements } from "../../api/adminApi";
 import "./Placements.css";
+import {
+  getAllPlacements,
+  getPlacementApplicants,
+  updatePlacementStatus,
+} from "../../api/adminApi";
 
 export default function Placements() {
   const [placements, setPlacements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [selectedPlacement, setSelectedPlacement] = useState(null);
+  const [applicants, setApplicants] = useState([]);
+  const [applicantsLoading, setApplicantsLoading] = useState(false);
+  const [applicantsError, setApplicantsError] = useState("");
+
+  const [updatingStatusId, setUpdatingStatusId] = useState(null);
 
   async function fetchPlacements() {
     try {
@@ -15,6 +26,46 @@ export default function Placements() {
       setError(err.response?.data?.message || "Unable to load placements.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function viewApplicants(placement) {
+    setSelectedPlacement(placement);
+    setApplicants([]);
+    setApplicantsError("");
+    setApplicantsLoading(true);
+
+    try {
+      const response = await getPlacementApplicants(placement.id);
+      setApplicants(response.data);
+    } catch (err) {
+      setApplicantsError(
+        err.response?.data?.message || "Unable to load applicants.",
+      );
+    } finally {
+      setApplicantsLoading(false);
+    }
+  }
+
+  async function handleStatusChange(placementId, newStatus) {
+    try {
+      setUpdatingStatusId(placementId);
+
+      await updatePlacementStatus(placementId, newStatus);
+
+      setPlacements((previous) =>
+        previous.map((placement) =>
+          placement.id === placementId
+            ? { ...placement, status: newStatus }
+            : placement,
+        ),
+      );
+    } catch (err) {
+      alert(
+        err.response?.data?.message || "Unable to update placement status.",
+      );
+    } finally {
+      setUpdatingStatusId(null);
     }
   }
 
@@ -75,6 +126,7 @@ export default function Placements() {
                   <th>Minimum CGPA</th>
                   <th>Deadline</th>
                   <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
 
@@ -93,11 +145,43 @@ export default function Placements() {
                     <td>{formatDeadline(placement.applicationDeadline)}</td>
 
                     <td>
-                      <span
-                        className={`admin-status status-${placement.status.toLowerCase()}`}
+                      <div className="placement-status-control">
+                        <span
+                          className={`admin-status status-${placement.status.toLowerCase()}`}
+                        >
+                          {placement.status}
+                        </span>
+
+                        <select
+                          value={placement.status}
+                          disabled={updatingStatusId === placement.id}
+                          onChange={(event) =>
+                            handleStatusChange(placement.id, event.target.value)
+                          }
+                        >
+                          <option value="DRAFT">Draft</option>
+                          <option value="OPEN">Open</option>
+                          <option value="CLOSED">Closed</option>
+                        </select>
+                      </div>
+                    </td>
+
+                    <td className="placement-actions">
+                      <button
+                        className="view-applicants-button"
+                        onClick={() => viewApplicants(placement)}
                       >
-                        {placement.status}
-                      </span>
+                        View Applicants
+                      </button>
+
+                      <button
+                        className="edit-placement-button"
+                        onClick={() =>
+                          (window.location.href = `/admin/placements/edit/${placement.id}`)
+                        }
+                      >
+                        Edit
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -106,6 +190,72 @@ export default function Placements() {
           </div>
         )}
       </section>
+
+      {selectedPlacement && (
+        <section className="placements-table-card applicants-section">
+          <div className="placements-table-heading">
+            <div>
+              <h2>Applicants</h2>
+              <p>
+                {selectedPlacement.profile} —{" "}
+                {selectedPlacement.organisationName}
+              </p>
+            </div>
+
+            <button onClick={() => setSelectedPlacement(null)}>Close</button>
+          </div>
+
+          {applicantsLoading && (
+            <p className="placements-message">Loading applicants...</p>
+          )}
+
+          {applicantsError && (
+            <p className="placements-error">{applicantsError}</p>
+          )}
+
+          {!applicantsLoading &&
+            !applicantsError &&
+            applicants.length === 0 && (
+              <p className="placements-message">
+                No applicants have applied for this placement yet.
+              </p>
+            )}
+
+          {!applicantsLoading && !applicantsError && applicants.length > 0 && (
+            <div className="placements-table-wrapper">
+              <table className="placements-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Roll Number</th>
+                    <th>Email</th>
+                    <th>Domain</th>
+                    <th>Specialisation</th>
+                    <th>CGPA</th>
+                    <th>Applied On</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {applicants.map((applicant) => (
+                    <tr key={applicant.applicationId}>
+                      <td>
+                        {applicant.firstName} {applicant.lastName}
+                      </td>
+                      <td>{applicant.rollNumber}</td>
+                      <td>{applicant.email}</td>
+                      <td>{applicant.domain}</td>
+                      <td>{applicant.specialisation}</td>
+                      <td>{applicant.cgpaAtApplication}</td>
+                      <td>{formatDeadline(applicant.appliedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

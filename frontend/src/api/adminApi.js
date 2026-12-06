@@ -23,3 +23,13 @@ export function getPlacementApplicants(placementId) {
 export function createPlacement(placementData) {
   return http.post("/api/admin/placements", placementData);
 }
+
+export function updatePlacement(placementId, placementData) {
+  return http.put(`/api/admin/placements/${placementId}`, placementData);
+}
+
+export function updatePlacementStatus(placementId, status) {
+  return http.patch(`/api/admin/placements/${placementId}/status`, {
+    status,
+  });
+}
