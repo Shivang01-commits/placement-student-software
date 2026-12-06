@@ -1,0 +1,210 @@
+.offers-page {
+  min-height: 100vh;
+  padding: 40px;
+  background: #f5f7fb;
+  color: #172033;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.offers-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 35px;
+}
+
+.offers-eyebrow {
+  color: #3475d1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.offers-header h1 {
+  margin: 10px 0;
+  font-size: 28px;
+}
+
+.offers-header p {
+  color: #778196;
+  font-size: 14px;
+}
+
+.offers-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 17px 25px;
+  border: 1px solid #e5ebf3;
+  border-radius: 12px;
+  background: white;
+  color: #204a7e;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.offers-count span {
+  margin-top: 5px;
+  color: #8792a3;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 22px;
+}
+
+.offer-card {
+  padding: 25px;
+  border: 1px solid #e5ebf3;
+  border-radius: 13px;
+  background: white;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.offer-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(25, 55, 90, 0.08);
+}
+
+.offer-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.company-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 10px;
+  background: #e8f0fc;
+  color: #28558b;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.eligible-badge {
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #e8f7ef;
+  color: #218653;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.offer-company {
+  margin: 20px 0 5px;
+  color: #75849a;
+  font-size: 13px;
+}
+
+.offer-card h2 {
+  margin: 0;
+  color: #1c3555;
+  font-size: 20px;
+}
+
+.offer-description {
+  min-height: 45px;
+  margin: 13px 0 20px;
+  color: #7c8798;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.offer-details {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 18px 0;
+  border-top: 1px solid #edf0f5;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.offer-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.offer-details span {
+  color: #8490a1;
+}
+
+.offer-details strong {
+  color: #304866;
+  text-align: right;
+}
+
+.offer-apply-button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #214d7e;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.offer-apply-button:hover {
+  background: #173a64;
+}
+
+.offers-message {
+  color: #778196;
+}
+
+.offers-error {
+  padding: 15px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #bd3636;
+}
+
+.empty-offers {
+  padding: 65px 20px;
+  border: 1px solid #e5ebf3;
+  border-radius: 13px;
+  background: white;
+  text-align: center;
+}
+
+.empty-offers div {
+  font-size: 35px;
+}
+
+.empty-offers h2 {
+  color: #254467;
+  font-size: 20px;
+}
+
+.empty-offers p {
+  color: #8490a1;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .offers-page {
+    padding: 22px 15px;
+  }
+
+  .offers-header {
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .offers-count {
+    padding: 12px;
+  }
+}

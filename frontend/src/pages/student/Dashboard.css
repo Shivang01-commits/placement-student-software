@@ -1,0 +1,296 @@
+.student-dashboard {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fb;
+  color: #172033;
+  font-family: Inter, Arial, sans-serif;
+}
+
+/* Sidebar */
+
+.student-sidebar {
+  width: 255px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 20px;
+  background: #142e52;
+  color: white;
+}
+
+.student-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 55px;
+}
+
+.student-brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #7894b7;
+  border-radius: 9px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.student-brand h2 {
+  font-size: 18px;
+}
+
+.sidebar-label {
+  margin-bottom: 15px;
+  color: #91a8c6;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.student-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.student-nav a {
+  padding: 13px;
+  border-radius: 8px;
+  color: #d1dbea;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.student-nav a span {
+  margin-right: 12px;
+}
+
+.student-nav a:hover,
+.student-nav a.active {
+  background: #284a76;
+  color: white;
+}
+
+.student-logout {
+  margin-top: auto;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #203f67;
+  color: white;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.student-logout:hover {
+  background: #315681;
+}
+
+/* Main content */
+
+.student-main {
+  flex: 1;
+  min-width: 0;
+  padding: 35px 45px;
+}
+
+.student-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.student-header h1 {
+  margin: 0;
+  font-size: 27px;
+}
+
+.student-header p {
+  color: #7b8799;
+  font-size: 14px;
+}
+
+.student-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: #dce9fa;
+  color: #204a7e;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+/* Welcome panel */
+
+.student-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30px 35px;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #1b426f, #2e6095);
+  color: white;
+}
+
+.welcome-small {
+  color: #b9d1ed;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: bold;
+}
+
+.student-welcome h2 {
+  margin: 12px 0;
+  font-size: 25px;
+}
+
+.student-welcome p:last-child {
+  color: #d4e2f2;
+  font-size: 14px;
+}
+
+.welcome-icon {
+  font-size: 55px;
+}
+
+/* Academic profile */
+
+.student-section {
+  margin-top: 35px;
+}
+
+.student-section h2 {
+  margin-bottom: 20px;
+  font-size: 19px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e8edf4;
+  border-radius: 11px;
+  background: white;
+}
+
+.profile-card span {
+  color: #8490a1;
+  font-size: 12px;
+}
+
+.profile-card strong {
+  overflow-wrap: anywhere;
+  color: #243b59;
+  font-size: 15px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .student-sidebar {
+    width: 210px;
+  }
+
+  .student-main {
+    padding: 25px;
+  }
+
+  .profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .student-sidebar {
+    width: 75px;
+    padding: 20px 10px;
+  }
+
+  .student-brand {
+    justify-content: center;
+  }
+
+  .student-brand h2,
+  .sidebar-label,
+  .student-nav a:not(.active),
+  .student-nav a.active {
+    font-size: 0;
+  }
+
+  .student-nav a span {
+    font-size: 18px;
+    margin: 0;
+  }
+
+  .student-logout {
+    font-size: 0;
+    text-align: center;
+  }
+
+  .student-main {
+    padding: 20px 14px;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-welcome {
+    padding: 22px;
+  }
+
+  .welcome-icon {
+    display: none;
+  }
+}
+.student-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 23px;
+  border: 1px solid #e8edf4;
+  border-radius: 11px;
+  background: white;
+}
+
+.stat-card span {
+  color: #77869a;
+  font-size: 13px;
+}
+
+.stat-card strong {
+  color: #204a7e;
+  font-size: 29px;
+}
+
+.stat-card small {
+  color: #929bad;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .student-stats {
+    grid-template-columns: 1fr;
+  }
+}

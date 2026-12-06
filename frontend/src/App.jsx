@@ -6,6 +6,7 @@ import ProtectedRoute from "./auth/ProtectedRoute";
 import Login from "./pages/Login";
 import StudentDashboard from "./pages/student/Dashboard";
 import AdminDashboard from "./pages/admin/Dashboard";
+import EligibleOffers from "./pages/student/EligibleOffers";
 
 function App() {
   const { user, role, loading } = useAuth();
@@ -43,6 +44,15 @@ function App() {
           element={
             <ProtectedRoute allowedRole="ADMIN">
               <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student/offers"
+          element={
+            <ProtectedRoute allowedRole="STUDENT">
+              <EligibleOffers />
             </ProtectedRoute>
           }
         />
