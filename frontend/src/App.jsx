@@ -9,6 +9,7 @@ import AdminDashboard from "./pages/admin/Dashboard";
 import EligibleOffers from "./pages/student/EligibleOffers";
 import MyApplications from "./pages/student/MyApplications";
 import Apply from "./pages/student/Apply";
+import AdminLayout from "./components/AdminLayout";
 
 import StudentLayout from "./components/StudentLayout";
 
@@ -48,13 +49,15 @@ function App() {
 
         {/* Admin portal */}
         <Route
-          path="/admin/dashboard"
+          path="/admin"
           element={
             <ProtectedRoute allowedRole="ADMIN">
-              <AdminDashboard />
+              <AdminLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route path="dashboard" element={<AdminDashboard />} />
+        </Route>
 
         <Route
           path="*"
