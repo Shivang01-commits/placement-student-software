@@ -10,6 +10,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
@@ -19,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.beans.factory.annotation.Value;
 import jakarta.servlet.http.Cookie;
 import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.io.IOException;
 import java.util.Locale;
@@ -116,7 +118,21 @@ public class OAuth2LoginSuccessHandler
             refreshCookie.setMaxAge(7 * 24 * 60 * 60);
             response.addCookie(refreshCookie);
 
-             // Redirect the browser to the React frontend.
+            // Google session was only needed for OAuth authentication.
+             // The JWT cookies will handle subsequent API authentication.
+            SecurityContextHolder.clearContext();
+
+            HttpSession session = request.getSession(false);
+            if (session != null) {
+                session.invalidate();
+            }
+            Cookie jsessionCookie = new Cookie("JSESSIONID", null);
+            jsessionCookie.setPath("/");
+            jsessionCookie.setMaxAge(0);  // ← tells browser: "delete this now"
+            response.addCookie(jsessionCookie);
+
+
+            // Redirect the browser to the React frontend.
             response.sendRedirect(frontendUrl + "/dashboard");
 
         } catch (ResponseStatusException exception) {
