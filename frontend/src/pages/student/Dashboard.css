@@ -1,14 +1,15 @@
 .student-dashboard {
-  display: flex;
-  min-height: 100vh;
-  background: #f5f7fb;
+  display: block;
+  width: 100%;
+  min-height: auto;
+  background: transparent;
   color: #172033;
   font-family: Inter, Arial, sans-serif;
 }
 
 /* Sidebar */
 
-.student-sidebar {
+.student-shell-sidebar {
   width: 255px;
   flex-shrink: 0;
   display: flex;
@@ -90,7 +91,7 @@
 
 /* Main content */
 
-.student-main {
+.student-shell-main {
   flex: 1;
   min-width: 0;
   padding: 35px 45px;

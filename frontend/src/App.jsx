@@ -7,15 +7,16 @@ import Login from "./pages/Login";
 import StudentDashboard from "./pages/student/Dashboard";
 import AdminDashboard from "./pages/admin/Dashboard";
 import EligibleOffers from "./pages/student/EligibleOffers";
+import MyApplications from "./pages/student/MyApplications";
+import Apply from "./pages/student/Apply";
+
+import StudentLayout from "./components/StudentLayout";
 
 function App() {
   const { user, role, loading } = useAuth();
 
-  if (loading) {
-    return <h2>Loading...</h2>;
-  }
+  if (loading) return <h2>Loading...</h2>;
 
-  // Decide where the logged-in user should go.
   function getDashboard() {
     if (role === "ADMIN") return "/admin/dashboard";
     if (role === "STUDENT") return "/student/dashboard";
@@ -30,29 +31,27 @@ function App() {
           element={user ? <Navigate to={getDashboard()} replace /> : <Login />}
         />
 
+        {/* All student pages share the same sidebar */}
         <Route
-          path="/student/dashboard"
+          path="/student"
           element={
             <ProtectedRoute allowedRole="STUDENT">
-              <StudentDashboard />
+              <StudentLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route path="dashboard" element={<StudentDashboard />} />
+          <Route path="offers" element={<EligibleOffers />} />
+          <Route path="applications" element={<MyApplications />} />
+          <Route path="apply/:placementId" element={<Apply />} />
+        </Route>
 
+        {/* Admin portal */}
         <Route
           path="/admin/dashboard"
           element={
             <ProtectedRoute allowedRole="ADMIN">
               <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/student/offers"
-          element={
-            <ProtectedRoute allowedRole="STUDENT">
-              <EligibleOffers />
             </ProtectedRoute>
           }
         />

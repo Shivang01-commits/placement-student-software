@@ -1,20 +1,34 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
-import { getEligibleOffers } from "../../api/studentApi";
+import { getEligibleOffers, getApplicationHistory } from "../../api/studentApi";
 import "./EligibleOffers.css";
 
 export default function EligibleOffers() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [offers, setOffers] = useState([]);
+  const [appliedPlacementIds, setAppliedPlacementIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    async function fetchOffers() {
+    async function fetchOffersAndApplications() {
       try {
-        const response = await getEligibleOffers(user.studentId);
-        setOffers(response.data);
+        const [offersResponse, applicationsResponse] = await Promise.all([
+          getEligibleOffers(user.studentId),
+          getApplicationHistory(user.studentId),
+        ]);
+
+        setOffers(offersResponse.data);
+
+        // Store the placement IDs for which the student has already applied.
+        const appliedIds = applicationsResponse.data.map(
+          (application) => application.placementId,
+        );
+
+        setAppliedPlacementIds(appliedIds);
       } catch (err) {
         setError(
           err.response?.data?.message ||
@@ -26,7 +40,7 @@ export default function EligibleOffers() {
     }
 
     if (user?.studentId) {
-      fetchOffers();
+      fetchOffersAndApplications();
     }
   }, [user?.studentId]);
 
@@ -72,51 +86,54 @@ export default function EligibleOffers() {
 
       {!loading && !error && offers.length > 0 && (
         <div className="offers-grid">
-          {offers.map((offer) => (
-            <article className="offer-card" key={offer.id}>
-              <div className="offer-card-top">
-                <div className="company-avatar">
-                  {offer.organisationName?.charAt(0) ?? "C"}
+          {offers.map((offer) => {
+            const alreadyApplied = appliedPlacementIds.includes(offer.id);
+
+            return (
+              <article className="offer-card" key={offer.id}>
+                <div className="offer-card-top">
+                  <div className="company-avatar">
+                    {offer.organisationName?.charAt(0) ?? "C"}
+                  </div>
+
+                  <span className="eligible-badge">Eligible</span>
                 </div>
 
-                <span className="eligible-badge">Eligible</span>
-              </div>
+                <p className="offer-company">{offer.organisationName}</p>
 
-              <p className="offer-company">{offer.organisationName}</p>
+                <h2>{offer.profile}</h2>
 
-              <h2>{offer.profile}</h2>
+                <p className="offer-description">
+                  {offer.description || "No description provided."}
+                </p>
 
-              <p className="offer-description">
-                {offer.description || "No description provided."}
-              </p>
+                <div className="offer-details">
+                  <div>
+                    <span>Minimum CGPA</span>
+                    <strong>{offer.minimumCgpa}</strong>
+                  </div>
 
-              <div className="offer-details">
-                <div>
-                  <span>Minimum CGPA</span>
-                  <strong>{offer.minimumCgpa}</strong>
+                  <div>
+                    <span>Open Positions</span>
+                    <strong>{offer.intake}</strong>
+                  </div>
+
+                  <div>
+                    <span>Application Deadline</span>
+                    <strong>{formatDeadline(offer.applicationDeadline)}</strong>
+                  </div>
                 </div>
 
-                <div>
-                  <span>Open Positions</span>
-                  <strong>{offer.intake}</strong>
-                </div>
-
-                <div>
-                  <span>Application Deadline</span>
-                  <strong>{formatDeadline(offer.applicationDeadline)}</strong>
-                </div>
-              </div>
-
-              <button
-                className="offer-apply-button"
-                onClick={() => {
-                  window.location.href = `/student/apply/${offer.id}`;
-                }}
-              >
-                View & Apply →
-              </button>
-            </article>
-          ))}
+                <button
+                  className="offer-apply-button"
+                  disabled={alreadyApplied}
+                  onClick={() => navigate(`/student/apply/${offer.id}`)}
+                >
+                  {alreadyApplied ? "Already Applied ✓" : "View & Apply →"}
+                </button>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

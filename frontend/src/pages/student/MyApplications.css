@@ -1,0 +1,149 @@
+.applications-page {
+  width: 100%;
+  color: #172033;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.applications-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.applications-header p {
+  color: #52769b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.applications-header h1 {
+  margin: 8px 0;
+  font-size: 28px;
+}
+
+.applications-header span {
+  color: #7b8799;
+  font-size: 14px;
+}
+
+.applications-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 18px 25px;
+  border-radius: 12px;
+  background: white;
+  color: #204a7e;
+  font-size: 26px;
+  font-weight: 700;
+  border: 1px solid #e8edf4;
+}
+
+.applications-count small {
+  color: #8490a1;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.applications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.application-card {
+  padding: 25px;
+  border: 1px solid #e8edf4;
+  border-radius: 12px;
+  background: white;
+}
+
+.application-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.application-card-header p {
+  color: #71839a;
+  font-size: 13px;
+}
+
+.application-card-header h2 {
+  margin: 8px 0;
+  font-size: 19px;
+}
+
+.application-status {
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: #fff3d9;
+  color: #946313;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.application-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 55px;
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f5;
+}
+
+.application-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.application-details span {
+  color: #8490a1;
+  font-size: 12px;
+}
+
+.application-details strong {
+  color: #243b59;
+  font-size: 14px;
+}
+
+.applications-empty {
+  padding: 55px 25px;
+  text-align: center;
+  border: 1px solid #e8edf4;
+  border-radius: 12px;
+  background: white;
+}
+
+.applications-empty h2 {
+  font-size: 20px;
+}
+
+.applications-empty p {
+  color: #8490a1;
+  font-size: 14px;
+}
+
+.applications-error {
+  color: #c0392b;
+}
+
+@media (max-width: 600px) {
+  .applications-header {
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .applications-count {
+    padding: 12px;
+  }
+
+  .application-details {
+    gap: 25px;
+  }
+}

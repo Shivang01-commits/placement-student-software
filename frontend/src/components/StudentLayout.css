@@ -1,0 +1,81 @@
+/* Main layout */
+.student-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f6fa;
+}
+
+/* Sidebar */
+.student-shell-sidebar {
+  width: 263px;
+  min-width: 263px;
+  min-height: 100vh;
+  background: #183657;
+  color: white;
+  padding: 40px 25px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-logo {
+  font-size: 24px;
+  margin: 0 0 95px;
+  font-weight: 700;
+}
+
+.sidebar-heading {
+  color: #91a9c2;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  margin-bottom: 18px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar-nav a {
+  color: #e1e8f0;
+  text-decoration: none;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 16px;
+  transition: background 0.2s;
+}
+
+.sidebar-nav a:hover {
+  background: #25496e;
+}
+
+.sidebar-nav a.active {
+  background: #2d527b;
+  color: white;
+}
+
+/* Page content */
+.student-shell-main {
+  flex: 1;
+  min-width: 0;
+  padding: 25px 30px;
+  box-sizing: border-box;
+}
+
+.student-shell-logout {
+  width: 100%;
+  margin-top: auto;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #25496e;
+  color: white;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+.student-shell-logout:hover {
+  background: #315681;
+}
