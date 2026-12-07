@@ -1,10 +1,6 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import http from "../api/http";
-import {
-  loginWithGoogle,
-  logout as logoutApi,
-  refreshSession,
-} from "../api/authApi";
+import { loginWithGoogle, logout as logoutApi } from "../api/authApi";
 
 // Create a context to share authentication information.
 const AuthContext = createContext(null);
@@ -14,59 +10,89 @@ export function AuthProvider({ children }) {
   const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Make a request and refresh the access token once if it has expired.
-  async function getProfileWithRefresh(url) {
-    try {
-      return await http.get(url);
-    } catch (error) {
-      if (error.response?.status !== 401) {
-        throw error;
-      }
-
-      // Ask the backend to rotate the refresh token and issue new cookies.
-      await refreshSession();
-
-      // Retry the original request with the new access token.
-      return await http.get(url);
-    }
-  }
+  // Lets every open tab know when the shared login cookies change.
+  const channelRef = useRef(null);
 
   // Check which type of user is currently logged in.
-  async function loadCurrentUser() {
-    setLoading(true);
+  // A silent check (used when another tab changed the session) does not
+  // show the loading screen, so forms in this tab are not thrown away.
+  async function loadCurrentUser(silent = false) {
+    if (!silent) setLoading(true);
 
     try {
-      // First check whether the logged-in user is a student.
-      try {
-        const response = await getProfileWithRefresh("/api/students/me");
+      let nextUser;
+      let nextRole;
 
-        setUser(response.data);
-        setRole("STUDENT");
-        return;
+      try {
+        // First check whether the logged-in user is a student.
+        const response = await http.get("/api/students/me");
+        nextUser = response.data;
+        nextRole = "STUDENT";
       } catch (studentError) {
         // Only try the admin profile if the student request was not
         // an authentication failure.
         if (studentError.response?.status === 401) {
           throw studentError;
         }
+
+        // If not a student, check whether the user is an admin.
+        const response = await http.get("/api/admin/me");
+        nextUser = response.data;
+        nextRole = "ADMIN";
       }
 
-      // If not a student, check whether the user is an admin.
-      const response = await getProfileWithRefresh("/api/admin/me");
+      // Keep the same object when nothing changed to avoid re-renders.
+      setUser((previous) =>
+        JSON.stringify(previous) === JSON.stringify(nextUser)
+          ? previous
+          : nextUser,
+      );
+      setRole(nextRole);
 
-      setUser(response.data);
-      setRole("ADMIN");
+      if (!silent) channelRef.current?.postMessage("session-changed");
     } catch (error) {
-      setUser(null);
-      setRole(null);
+      // A silent check only logs out on a real authentication failure,
+      // not on a temporary network problem.
+      if (!silent || error.response?.status === 401) {
+        setUser(null);
+        setRole(null);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
 
   // Check authentication when the application first loads.
   useEffect(() => {
     loadCurrentUser();
+  }, []);
+
+  // Keep this tab in step with the cookies shared by all tabs.
+  useEffect(() => {
+    const channel =
+      "BroadcastChannel" in window ? new BroadcastChannel("auth") : null;
+
+    channelRef.current = channel;
+
+    if (channel) {
+      channel.onmessage = () => loadCurrentUser(true);
+    }
+
+    const handleFocus = () => loadCurrentUser(true);
+    const handleExpired = () => {
+      setUser(null);
+      setRole(null);
+    };
+
+    window.addEventListener("focus", handleFocus);
+    window.addEventListener("auth:expired", handleExpired);
+
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("auth:expired", handleExpired);
+      channel?.close();
+      channelRef.current = null;
+    };
   }, []);
 
   // Logout the current user.
@@ -76,6 +102,7 @@ export function AuthProvider({ children }) {
     } finally {
       setUser(null);
       setRole(null);
+      channelRef.current?.postMessage("session-changed");
     }
   }
 

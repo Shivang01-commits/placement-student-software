@@ -71,11 +71,7 @@ public class AuthController {
             String refreshToken,
             HttpServletResponse response) {
 
-        if (refreshToken != null && !refreshToken.isBlank()) {
-            authTokenService.logout(refreshToken);
-        }
-
-        // Remove both cookies from the browser.
+        // Clear authentication cookies first.
         Cookie accessCookie = new Cookie("accessToken", "");
         accessCookie.setHttpOnly(true);
         accessCookie.setSecure(false);
@@ -92,6 +88,11 @@ public class AuthController {
 
         response.addCookie(accessCookie);
         response.addCookie(refreshCookie);
+
+        // Then revoke the refresh token.
+        if (refreshToken != null && !refreshToken.isBlank()) {
+            authTokenService.logout(refreshToken);
+        }
 
         return ResponseEntity.noContent().build();
     }

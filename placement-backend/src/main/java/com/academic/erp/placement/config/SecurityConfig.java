@@ -5,6 +5,7 @@ import com.academic.erp.placement.security.OAuth2LoginSuccessHandler;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -14,12 +15,17 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
+import org.springframework.security.web.context.NullSecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.savedrequest.NullRequestCache;
+
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+
 import java.util.List;
 
 @Configuration
@@ -38,10 +44,29 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+    public FilterRegistrationBean<JwtAuthenticationFilter>
+    jwtAuthenticationFilterRegistration() {
+
+        FilterRegistrationBean<JwtAuthenticationFilter> registration =
+                new FilterRegistrationBean<>(jwtAuthenticationFilter);
+
+        registration.setEnabled(false);
+
+        return registration;
+    }
+
+    // ---------------------------------------------------------
+    // CHAIN 1: API SECURITY (JWT ONLY)
+    // ---------------------------------------------------------
+
+    @Bean
+    @Order(1)
+    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http)
             throws Exception {
 
         http
+                .securityMatcher("/api/**")
+
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(
                                 CookieCsrfTokenRepository.withHttpOnlyFalse()
@@ -50,58 +75,49 @@ public class SecurityConfig {
                                 new CsrfTokenRequestAttributeHandler()
                         )
                 )
+
                 .cors(cors -> {})
+
+                // Do not restore authentication from an HTTP session.
+                .securityContext(context -> context
+                        .securityContextRepository(
+                                new NullSecurityContextRepository()
+                        )
+                )
+
+                // API requests must never use an HTTP session.
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+
+                // Do not save unauthenticated API requests in a session.
+                .requestCache(cache -> cache
+                        .requestCache(new NullRequestCache())
+                )
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Swagger documentation remains publicly accessible.
-                        .requestMatchers(
-                                "/error",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/v3/api-docs/**"
-                        ).permitAll()
-
-                        // Google OAuth login and callback endpoints.
-                        .requestMatchers(
-                                "/oauth2/**",
-                                "/login/**"
-                        ).permitAll()
-
-                        // Refresh and logout use refresh tokens.
+                        // Refresh, logout and CSRF endpoints.
                         .requestMatchers(
                                 "/api/auth/refresh",
                                 "/api/auth/logout",
                                 "/api/csrf"
                         ).permitAll()
 
-                        // Only employees with the admin role can manage placements.
+                        // Admin APIs.
                         .requestMatchers("/api/admin/**")
                         .hasRole("ADMIN")
 
-                        // Student-specific APIs.
-                        .requestMatchers("/api/students/**")
-                        .hasRole("STUDENT")
+                        // Student APIs.
+                        .requestMatchers(
+                                "/api/students/**",
+                                "/api/applications/**"
+                        ).hasRole("STUDENT")
 
-                        .requestMatchers("/api/applications/**")
-                        .hasRole("STUDENT")
-
-                        // Everything else requires authentication.
+                        // All remaining API endpoints require authentication.
                         .anyRequest().authenticated()
                 )
 
-                // Enable Google OpenID Connect login.
-                .oauth2Login(oauth2 -> oauth2
-                        .successHandler(oauth2LoginSuccessHandler)
-                )
-
-                // OAuth requires a session during its login handshake.
-                // API authentication itself uses JWTs.
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                )
-
-                // Return HTTP errors instead of redirecting API clients to a login page.
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint((request, response, exception) ->
                                 response.sendError(401, "Authentication required")
@@ -111,18 +127,76 @@ public class SecurityConfig {
                         )
                 )
 
-                // Add our JWT filter before Spring's username/password filter.
+                // JWT authentication is used only for API requests.
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
                 )
 
-                // Disable unused authentication mechanisms.
+                // APIs do not use Google OAuth or form-based login.
+                .oauth2Login(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable);
 
         return http.build();
     }
+
+    // ---------------------------------------------------------
+    // CHAIN 2: GOOGLE OAUTH + SWAGGER
+    // ---------------------------------------------------------
+
+    @Bean
+    @Order(2)
+    public SecurityFilterChain oauthSecurityFilterChain(HttpSecurity http)
+            throws Exception {
+
+        http
+                // This chain handles non-API requests.
+                .securityMatcher("/**")
+
+                .cors(cors -> {})
+
+                // These routes do not use our cookie-based API CSRF flow.
+                .csrf(AbstractHttpConfigurer::disable)
+
+                .authorizeHttpRequests(auth -> auth
+
+                        // Swagger documentation.
+                        .requestMatchers(
+                                "/error",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
+                        // Google OAuth login and callback.
+                        .requestMatchers(
+                                "/oauth2/**",
+                                "/login/**"
+                        ).permitAll()
+
+                        // No other non-API routes are required.
+                        .anyRequest().denyAll()
+                )
+
+                // OAuth needs a session during its login handshake.
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                )
+
+                .oauth2Login(oauth2 -> oauth2
+                        .successHandler(oauth2LoginSuccessHandler)
+                )
+
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable);
+
+        return http.build();
+    }
+
+    // ---------------------------------------------------------
+    // CORS CONFIGURATION
+    // ---------------------------------------------------------
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
